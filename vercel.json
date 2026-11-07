@@ -1,1 +1,0 @@
-{ "rewrites": [{ "source": "/v1/:action", "destination": "/api/v1?action=:action" }] }
