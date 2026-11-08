@@ -1,5 +1,0 @@
-{ "rewrites": [
-  { "source": "/v1/:action", "destination": "/api/v1?action=:action" },
-  { "source": "/stream/deezer/:id", "destination": "/api/stream?src=deezer&id=:id" },
-  { "source": "/stream/:id", "destination": "/api/stream?id=:id" }
-] }
