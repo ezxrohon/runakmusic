@@ -1,0 +1,28 @@
+{
+  "crons": [{ "path": "/api/cleanup", "schedule": "0 3 * * *" }],
+  "redirects": [
+    {
+      "source": "/developers.html",
+      "destination": "/runakapi",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/runakapi",
+      "destination": "/developers.html"
+    },
+    {
+      "source": "/v1/:action",
+      "destination": "/api/v1?action=:action"
+    },
+    {
+      "source": "/stream/deezer/:id",
+      "destination": "/api/stream?src=deezer&id=:id"
+    },
+    {
+      "source": "/stream/:id",
+      "destination": "/api/stream?id=:id"
+    }
+  ]
+}
