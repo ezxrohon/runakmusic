@@ -1,0 +1,73 @@
+{
+  "crons": [
+    {
+      "path": "/api/cleanup",
+      "schedule": "0 3 * * *"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/developers.html",
+      "destination": "/runakapi",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/jamendo",
+      "destination": "/api/hub?fn=jamendo"
+    },
+    {
+      "source": "/api/yt",
+      "destination": "/api/hub?fn=yt"
+    },
+    {
+      "source": "/api/search",
+      "destination": "/api/hub?fn=search"
+    },
+    {
+      "source": "/api/embed",
+      "destination": "/api/hub?fn=embed"
+    },
+    {
+      "source": "/api/status",
+      "destination": "/api/hub?fn=status"
+    },
+    {
+      "source": "/api/config",
+      "destination": "/api/hub?fn=config"
+    },
+    {
+      "source": "/api/keygen",
+      "destination": "/api/hub?fn=keygen"
+    },
+    {
+      "source": "/api/mykey",
+      "destination": "/api/hub?fn=mykey"
+    },
+    {
+      "source": "/api/orders",
+      "destination": "/api/hub?fn=orders"
+    },
+    {
+      "source": "/api/cleanup",
+      "destination": "/api/hub?fn=cleanup"
+    },
+    {
+      "source": "/runakapi",
+      "destination": "/developers.html"
+    },
+    {
+      "source": "/v1/:action",
+      "destination": "/api/v1?action=:action"
+    },
+    {
+      "source": "/stream/deezer/:id",
+      "destination": "/api/stream?src=deezer&id=:id"
+    },
+    {
+      "source": "/stream/:id",
+      "destination": "/api/stream?id=:id"
+    }
+  ]
+}
