@@ -1,1 +1,9 @@
-[]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.runak.music",
+        "sha256_cert_fingerprints": ["47:0F:BF:2E:A3:1C:C4:D5:6E:3E:DF:C3:31:A3:4D:D8:8E:AD:66:FF:28:DA:21:EE:E9:B8:B3:4C:E3:C8:C5:68"]
+      }
+    }]
+
