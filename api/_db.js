@@ -33,3 +33,15 @@ exports.list = async c => { const x = await call('GET', '/' + c + '?pageSize=200
 exports.incr = async (p, n) => { // add n to "uses" and stamp lastUsed
   await fetch(root() + ':commit', { method: 'POST', headers: { Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [{ transform: { document: 'projects/' + sa.project_id + '/databases/(default)/documents/' + p, fieldTransforms: [{ fieldPath: 'uses', increment: { integerValue: String(n) } }, { fieldPath: 'lastUsed', setToServerValue: 'REQUEST_TIME' }] } }] }) });
 };
+// --- added: counters, delete, full listing ---
+exports.bump = async (p, o) => { // add numbers to fields of a document (creates it if missing): bump('stats/2026-11-10', { apiReq: 5 })
+  const names = Object.keys(o || {}); if (!names.length) return;
+  const r = await fetch(root() + ':commit', { method: 'POST', headers: { Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [{ transform: { document: 'projects/' + sa.project_id + '/databases/(default)/documents/' + p, fieldTransforms: names.map(k => ({ fieldPath: k, increment: { integerValue: String(Math.round(o[k])) } })) } }] }) });
+  if (!r.ok) throw fail(r);
+};
+exports.del = async p => { const x = await call('DELETE', '/' + p); if (!x.r.ok && x.r.status !== 404) throw fail(x.r); };
+exports.listAll = async c => { // every document of a collection (follows pages)
+  let out = [], tok = '';
+  do { const x = await call('GET', '/' + c + '?pageSize=200' + (tok ? '&pageToken=' + encodeURIComponent(tok) : '')); if (!x.r.ok) throw fail(x.r); out = out.concat((x.j.documents || []).map(d => Object.assign({ id: d.name.split('/').pop() }, dec(d)))); tok = x.j.nextPageToken || ''; } while (tok);
+  return out;
+};
