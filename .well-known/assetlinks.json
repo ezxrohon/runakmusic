@@ -3,7 +3,7 @@
       "target": {
         "namespace": "android_app",
         "package_name": "com.runak.music",
-        "sha256_cert_fingerprints": ["47:0F:BF:2E:A3:1C:C4:D5:6E:3E:DF:C3:31:A3:4D:D8:8E:AD:66:FF:28:DA:21:EE:E9:B8:B3:4C:E3:C8:C5:68"]
+        "sha256_cert_fingerprints": ["0F:F7:D2:25:B4:41:F2:A2:51:29:BE:CF:87:72:BC:17:90:57:41:CA:22:8C:4E:7A:5E:CD:FB:51:FF:8C:18:1E"]
       }
     }]
 
