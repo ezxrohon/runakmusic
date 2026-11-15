@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RUNAK MUSIC API</title>
+<style>
+:root{--g:#c77dff}*{box-sizing:border-box}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.15)}}
+@keyframes sheen{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 #c77dff00}50%{box-shadow:0 0 26px 2px #c77dff44}}
+@keyframes pop{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:none}}
+@keyframes hue{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+body{margin:0;background:#0b0a0f;color:#f5eeff;font:15px/1.6 Inter,"Segoe UI",system-ui,Arial,sans-serif;padding:24px 14px;min-height:100vh}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.17;pointer-events:none}
+body::before{background:#8b3dff;top:-18vmax;left:-10vmax;animation:drift 18s ease-in-out infinite}body::after{background:var(--g);bottom:-20vmax;right:-12vmax;animation:drift 22s ease-in-out infinite reverse}
+main{max-width:860px;margin:auto}main>*{animation:rise .6s both}main>*:nth-child(2){animation-delay:.08s}main>*:nth-child(3){animation-delay:.14s}main>*:nth-child(4){animation-delay:.2s}
+h1{letter-spacing:.14em;margin:0 0 4px;font-size:30px;background:linear-gradient(90deg,#e9b8ff,#f0c7ff,#e9b8ff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .6s both,hue 6s ease-in-out infinite}
+h2{margin:30px 0 10px;color:var(--g);font-size:17px}p,li{color:#cfc8b6}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.plan{border:1px solid #c77dff33;border-radius:16px;padding:18px;background:linear-gradient(160deg,#150a2a,#0c0618);text-align:center;transition:transform .25s,border-color .25s;animation:rise .6s both}.plan:nth-child(2){animation-delay:.1s}.plan:nth-child(3){animation-delay:.2s}
+.plan:hover{transform:translateY(-6px);border-color:var(--g)}.plan.hot{animation:rise .6s .1s both,glow 3.5s ease-in-out infinite;border-color:#c77dff99}
+.plan h3{margin:0;letter-spacing:.2em;color:var(--g)}.pr{font-size:34px;font-weight:800;margin:6px 0}.plan ul{list-style:none;padding:0;margin:8px 0 14px;font-size:13px}
+.card{border:1px solid #c77dff44;border-radius:14px;padding:18px;background:#14131a}
+input,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #c77dff55;background:#0d0618;color:#fff;font-size:14px}
+button,a.pl,a.ql{display:inline-block;border:0;border-radius:20px;padding:9px 18px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;margin:3px;background:linear-gradient(110deg,#e44cff 20%,#f6e3a8 45%,#e44cff 70%);background-size:200% 100%;animation:sheen 3.4s linear infinite;color:#07030f;transition:transform .15s}
+button:hover,a.pl:hover,a.ql:hover{transform:translateY(-2px)}a.ql{background:#150a2a;animation:none;color:var(--g);border:1px solid #c77dff66}
+pre{background:#0d0618;border:1px solid #ffffff18;border-radius:10px;padding:12px;overflow:auto;font-size:13px;color:#eadcff}code{color:#e9b8ff}
+.out{word-break:break-all;margin-top:10px;font-size:13px;animation:pop .3s both}.key{background:#0d0618;border:1px dashed var(--g);border-radius:10px;padding:10px;margin-top:6px;font-family:monospace}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #ffffff14;padding:6px;text-align:left;vertical-align:top}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>RUNAK MUSIC API</h1><p>Music search and stream API for your Telegram bot.</p>
+<h2>Plans</h2>
+<div class="plans">
+<div class="plan"><h3>FREE</h3><div class="pr">₹0</div><ul><li>900 requests / day</li><li>Valid 30 days</li></ul><button id="free">Get free key</button><div id="fmsg" class="out"></div></div>
+<div class="plan hot"><h3>PRO</h3><div class="pr">₹90</div><ul><li>6000 requests / day</li><li>Valid 90 days</li></ul><a class="pl" data-am="90" data-p="PRO" href="#">Pay ₹90</a><a class="ql" data-am="90" data-p="PRO" data-l="RUNAK API PRO · 90 days" href="#">QR</a></div>
+<div class="plan"><h3>ULTRA</h3><div class="pr">₹160</div><ul><li>200000 requests / day</li><li>Lifetime</li></ul><a class="pl" data-am="160" data-p="ULTRA" href="#">Pay ₹160</a><a class="ql" data-am="160" data-p="ULTRA" data-l="RUNAK API ULTRA · lifetime" href="#">QR</a></div>
+</div>
+<p id="pnote" style="font-size:13px"></p><div id="qrbox" style="text-align:center"></div>
+<h2>1. I have paid for PRO or ULTRA</h2>
+<div class="card"><p style="margin-top:0;font-size:13px">PRO and ULTRA keys are only made after your payment is confirmed. Pay with FamPay/UPI, then enter the details below.</p>
+<select id="plan"><option value="pro">PRO · ₹90 · 90 days</option><option value="ultra">ULTRA · ₹160 · lifetime</option></select>
+<input id="contact" placeholder="Your Telegram username (e.g. @yourname)" maxlength="40"><input id="utr" placeholder="UPI transaction / UTR number" maxlength="30" autocomplete="off">
+<button id="send">Submit payment</button><div id="omsg" class="out"></div></div>
+<h2>2. Check your order and get your key</h2>
+<div class="card"><input id="oid" placeholder="Your order id" maxlength="12" autocomplete="off"><button id="chk">Check order</button><div id="cmsg" class="out"></div></div>
+<h2>Authentication</h2><p>Send your key in the <code>x-api-key</code> header (or <code>?key=</code>). Limits per key: FREE 900 requests/day for 30 days (60/min), PRO 6000/day for 90 days (300/min), ULTRA 200000/day for lifetime (1000/min); the day resets at midnight IST.</p>
+<h2>Endpoints</h2><table><tr><th>Request</th><th>What it does</th></tr>
+<tr><td><code>GET /v1/search?q=song&amp;source=auto&amp;limit=10</code></td><td>Search. <code>source</code>: auto (default, tries each until it finds songs), audius, jamendo, deezer, itunes, youtube or all</td></tr>
+<tr><td><code>GET /v1/play?q=song</code></td><td>Fast playback: best playable match, a ready <code>play_url</code> and backup results in one call</td></tr>
+<tr><td><code>GET /v1/prefetch?ids=au:1,jm:2,dz:3</code></td><td>Warm up the next songs: returns direct, already-checked stream links (max 10) so your player starts them instantly. Counts as one play request</td></tr>
+<tr><td><code>GET /v1/trending?source=audius|deezer&amp;limit=10</code></td><td>What is popular right now</td></tr>
+<tr><td><code>GET /v1/autoplay?id=au:ID&amp;limit=5</code></td><td>Autoplay: what to play next (more by the same artist). Or use <code>artist=NAME</code></td></tr>
+<tr><td><code>GET /v1/video?q=song</code></td><td>Video playback: embeddable player links (<code>embed_url</code>) from YouTube and Dailymotion</td></tr>
+<tr><td><code>GET /v1/track?id=au:ID</code></td><td>One track (au: or jm: ids from search)</td></tr>
+<tr><td><code>GET /v1/me</code> (add <code>&amp;format=text</code> for a ready bot message)</td><td>Your key tier, usage today/total, daily limit and expiry</td></tr>
+<tr><td><code>GET /stream/au:ID?key=KEY</code></td><td>Audio stream gateway for Audius (au:) and Jamendo (jm:) tracks. <code>/stream/deezer/ID?key=KEY</code> gives Deezer's 30-second preview. Add <code>&amp;format=json</code> to get the direct link as JSON instead of a redirect</td></tr>
+<tr><td><code>GET /v1/sources</code></td><td>Which sources are enabled on this server</td></tr>
+<tr><td><code>GET /v1/health</code></td><td>Status (no key needed)</td></tr></table>
+<p>Each result has <code>id, source, title, artist, duration, thumbnail, playable, page_url</code>. <code>playable</code> is <b>full</b> (use <code>stream_url</code>, Audius/Jamendo), <b>preview</b> (30 s <code>preview_url</code>, Deezer/iTunes) or <b>link</b> (YouTube page link).</p>
+<h2>Tips for the fastest playback</h2><p>Use <code>/v1/play</code> for the first song (it answers as soon as the fastest source replies and reports <code>took_ms</code>). While it plays, call <code>/v1/prefetch</code> with the next ids and start the next song from the returned <code>url</code>. Repeat searches are cached for 5 minutes on the server and 30 seconds in your client, and stream redirects are reusable for 2 minutes.</p>
+<h2>Example</h2><pre>curl -H "x-api-key: YOUR_KEY" "<span id="b"></span>/v1/search?q=lofi&amp;limit=5"</pre>
+<pre>import requests
+r = requests.get("BASE/v1/search", params={"q": "lofi"}, headers={"x-api-key": "YOUR_KEY"}, timeout=15)
+t = r.json()["results"][0]
+print(t["title"], t.get("stream_url"))</pre>
+<script>
+var B=location.origin,CFG={};document.getElementById('b').textContent=B;
+function $(i){return document.getElementById(i)}
+function post(a,x){return fetch('/api/orders?a='+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(x||{})}).then(function(r){return r.json()})}
+function keyBox(o,key,note){o.textContent='';var k=document.createElement('div');k.className='key';k.textContent=key;var c=document.createElement('button');c.textContent='Copy key';c.onclick=function(){try{navigator.clipboard.writeText(key)}catch(e){prompt('Copy:',key)}};o.appendChild(k);o.appendChild(c);if(note){var p=document.createElement('div');p.textContent=note;o.appendChild(p)}}
+function loadQR(){return new Promise(function(ok,no){if(window.RunakQR)return ok();var s=document.createElement('script');s.src='/upiqr.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+fetch('/api/config').then(function(r){return r.json()}).then(function(c){CFG=c;var l=document.querySelectorAll('.pl,.ql');if(!c.upiId){for(var i=0;i<l.length;i++)l[i].style.display='none';return}
+for(var i=0;i<l.length;i++)if(l[i].className==='pl')l[i].href='upi://pay?pa='+encodeURIComponent(c.upiId)+'&pn=RUNAK%20MUSIC&am='+l[i].getAttribute('data-am')+'&cu=INR&tn=RUNAK%20API%20'+l[i].getAttribute('data-p');
+var q=document.querySelectorAll('.ql');for(var j=0;j<q.length;j++)(function(a){a.onclick=function(e){e.preventDefault();loadQR().then(function(){RunakQR.show($('qrbox'),{upi:c.upiId,amount:a.getAttribute('data-am'),label:a.getAttribute('data-l'),note:'RUNAK API '+a.getAttribute('data-p')})}).catch(function(){$('qrbox').textContent='Could not load the QR maker'})}})(q[j]);
+$('pnote').textContent='Pay to '+c.upiId+' using FamPay or any UPI app, then fill in step 1.'}).catch(function(){});
+$('free').onclick=function(){var o=$('fmsg');o.textContent='Working…';post('free').then(function(j){j.key?keyBox(o,j.key,'Valid '+j.days+' days. Save it now.'):o.textContent=j.error||'Failed'}).catch(function(){o.textContent='Network error'})};
+$('send').onclick=function(){var o=$('omsg');o.textContent='Working…';post('create',{plan:$('plan').value,contact:$('contact').value,utr:$('utr').value}).then(function(j){if(j.id){o.textContent='Payment submitted. Your order id: '+j.id+'  Save it. The owner will confirm your payment, then check step 2 to get your key.';try{localStorage.setItem('rk_order',j.id)}catch(e){}$('oid').value=j.id}else o.textContent=j.error||'Failed'}).catch(function(){o.textContent='Network error'})};
+$('chk').onclick=function(){var o=$('cmsg');o.textContent='Working…';post('status',{id:$('oid').value.trim()}).then(function(j){if(j.status==='approved')keyBox(o,j.key,'Approved. Your '+j.plan.toUpperCase()+' key is ready.');else if(j.status)o.textContent='Status: '+j.status+(j.status==='pending'?' (waiting for the owner to confirm your payment)':'');else o.textContent=j.error||'Failed'}).catch(function(){o.textContent='Network error'})};
+try{var so=localStorage.getItem('rk_order');if(so)$('oid').value=so}catch(e){}
+</script></main></body></html>
