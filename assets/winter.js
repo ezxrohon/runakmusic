@@ -130,6 +130,7 @@
     '.w-a .w-bar{margin-top:8px;height:5px}.w-a em{display:block;font-style:normal;font-size:10.5px;color:#8fb8dc;margin-top:4px}' +
     '.w-a.ok{background:linear-gradient(160deg,#16456e,#0f2a4a);border-color:#ffd166aa;box-shadow:0 0 18px #ffd16622}.w-a.ok em{color:#ffd166}' +
     '.w-a.lock .em{filter:grayscale(1);opacity:.45}' +
+    '.w-pin{margin-top:8px;padding:5px 9px;border-radius:10px;border:1px solid #ffd16699;background:#ffd16614;color:#ffe9a8;font-size:11px;font-weight:700;cursor:pointer}' +
     '.w-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 4px;border-bottom:1px solid #ffffff12;font-size:13.5px}' +
     '.w-row small{display:block;color:#8fb8dc;font-size:11px;margin-top:2px}' +
     '.w-seg{display:flex;gap:5px}.w-seg button,.w-btn{padding:7px 11px;border-radius:11px;border:1px solid #7dd3fc40;background:#ffffff0d;color:#e6f4ff;font-size:12px;font-weight:700;cursor:pointer}' +
@@ -253,7 +254,8 @@
     var v = val(a, s), ok = !!s.u[a.id], pct = Math.min(100, Math.round(v / a.goal * 100));
     var when = ok ? 'Unlocked ' + new Date(s.u[a.id]).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : (a.k === 'sec' || a.k === 'night' ? Math.floor(Math.min(v, a.goal) / 60) + ' / ' + Math.round(a.goal / 60) + ' min' : Math.min(v, a.goal) + ' / ' + a.goal);
     return '<div class="w-a ' + (ok ? 'ok' : 'lock') + '"><div class="em">' + a.ic + '</div><b>' + esc(a.name) + '</b><small>' + esc(a.desc) + '</small>' +
-      '<div class="w-bar"><i style="width:' + (ok ? 100 : pct) + '%"></i></div><em>' + (ok ? '✔ ' : '') + when + '</em></div>';
+      '<div class="w-bar"><i style="width:' + (ok ? 100 : pct) + '%"></i></div><em>' + (ok ? '✔ ' : '') + when + '</em>' +
+      (ok && window.rmProfile ? '<button type="button" class="w-pin" data-wpin="' + a.id + '">' + (window.rmProfile.isPinned(a.id) ? '📌 Pinned' : '📍 Pin to profile') + '</button>' : '') + '</div>';
   }
   function tabAch() {
     var s = S(), n = unlocked(s), tot = DEFS.length - 1;
@@ -300,6 +302,7 @@
 
   modal.addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest) return;
+    var pn = t.closest('[data-wpin]'); if (pn && window.rmProfile) { window.rmProfile.togglePin(pn.dataset.wpin); render(); return; }
     var b = t.closest('[data-wtab]'); if (b) { tab = b.dataset.wtab; render(); return; }
     var s = t.closest('[data-ws]');
     if (s) {
@@ -377,7 +380,7 @@
   }, 5000);
 
   /* ---------- start ---------- */
-  window.rmWinter = { open: openModal, track: track, winterOn: winterOn, sectionHTML: sectionHTML, state: function () { return S(); } };
+  window.rmWinter = { all: function () { var s = S(); return DEFS.map(function (a) { return { id: a.id, ic: a.ic, name: a.name, desc: a.desc, done: !!s.u[a.id], when: s.u[a.id] || 0, val: Math.min(val(a, s), a.goal), goal: a.goal }; }); }, open: openModal, track: track, winterOn: winterOn, sectionHTML: sectionHTML, state: function () { return S(); } };
   apply();
   if (winterOn()) track('opens', 1);
 
