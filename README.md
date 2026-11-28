@@ -1,5 +1,5 @@
 # RUNAK MUSIC
-Anime-inspired web music player: local files + YouTube.
+Anime-inspired web music player: local files + YouTube
 
 ## Features
 - **YouTube playback** via the official IFrame Player API (video panel toggles with the ⛶ button)
