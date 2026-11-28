@@ -287,8 +287,8 @@ const DLOK = new Set(['ia', 'lm', 'nl', 'ol', 'ab', 'cm', 'wm', 'rl', 'op', 'ps'
 const offSet = require('./_off');
 module.exports = async (req, res) => {
   const { src, q } = req.query;
-  if (!SRC[src] || !q) return res.status(400).json({ error: 'Bad request' });
-  if ((await offSet()).has(src)) return res.status(403).json({ error: 'Source switched off by the owner', off: true });
+  if (!Object.prototype.hasOwnProperty.call(SRC, src) || !q) return res.status(400).json({ error: 'Bad request' });
+  try { if ((await offSet()).has(src)) return res.status(403).json({ error: 'Source switched off by the owner', off: true }); } catch (e) { /* switch list unavailable: carry on */ }
   try {
     const items = await Promise.race([SRC[src](String(q).slice(0, 100)), new Promise((_, no) => setTimeout(() => no(new Error('Source timed out')), 9000))]); // fail fast: the app then moves to the next source
     if (DLOK.has(src)) items.forEach(t => { if (t.type === 'jm' && !t.dl) t.dl = t.url; }); // free / Creative Commons files the user may save

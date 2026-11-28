@@ -5,7 +5,9 @@ const db = require('./_db'), DAYS = 30;
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const s = process.env.CRON_SECRET;
-  if (s && req.headers.authorization !== 'Bearer ' + s) return res.status(401).json({ error: 'Unauthorized' });
+  if (!s) return res.status(500).json({ error: 'CRON_SECRET is not set in the environment' });
+  const got = Buffer.from(String(req.headers.authorization || '')), want = Buffer.from('Bearer ' + s);
+  if (got.length !== want.length || !require('crypto').timingSafeEqual(got, want)) return res.status(401).json({ error: 'Unauthorized' });
   if (!db.on) return res.status(400).json({ error: 'Firestore is not configured (FIREBASE_SERVICE_ACCOUNT)' });
   try {
     const now = Date.now(), keys = (await db.listAll('apikeys')).filter(k => k.revoked === true);

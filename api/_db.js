@@ -54,3 +54,4 @@ exports.setv = async (p, o, ut) => { // returns false when somebody else wrote f
   if ([400, 404, 409, 412].includes(x.r.status) && /PRECONDITION|ABORTED|ALREADY_EXISTS|NOT_FOUND/.test(JSON.stringify(x.j))) return false;
   throw fail(x.r);
 };
+exports.list = exports.listAll; // list() used to return only the first 200 documents

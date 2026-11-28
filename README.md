@@ -84,8 +84,17 @@ Open the site's Settings, then the Owner tab, and enter the owner password (`ADM
 `/v1/play?q=` returns the best playable match with a ready link in one call; `/v1/autoplay?id=au:ID` returns what to play next; `/v1/video?q=` returns embeddable video players (YouTube needs `YOUTUBE_API_KEY`, Dailymotion needs no key). Video is delivered as player links, not downloadable files.
 
 ## Telegram bot for API keys (example @ApiiMusicBot)
-`api/tgbot.js` is a webhook bot: /getkey (one key per Telegram account), /mykey, /stats (requests, songs played, searches, expiry), /plans, /api, and owner-only /revoke. Setup: create the bot with @BotFather, set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (and `BOT_OWNER_ID`) in Vercel, redeploy, then open this once in a browser (replace the parts in CAPITALS):
+Note: `api/tgbot.js` is not part of this repository; add it before using the steps below. It is a webhook bot: /getkey (one key per Telegram account), /mykey, /stats (requests, songs played, searches, expiry), /plans, /api, and owner-only /revoke. Setup: create the bot with @BotFather, set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (and `BOT_OWNER_ID`) in Vercel, redeploy, then open this once in a browser (replace the parts in CAPITALS):
 `https://api.telegram.org/botYOUR_TOKEN/setWebhook?url=https://YOUR-SITE/api/tgbot&secret_token=YOUR_WEBHOOK_SECRET`
 
 ## Continue with Google
 Set `GOOGLE_CLIENT_ID` (Google Cloud Console > APIs & Services > Credentials > Create credentials > OAuth client ID > Web application; add your site address under Authorized JavaScript origins). No client secret is needed. The button appears on the sign-in screen; Google accounts are verified by Google, so they skip the email code, and each gets one API key like any other account.
+
+## ❄️ Winter Update
+`assets/winter.js` (loaded by `index.html`) adds:
+- **Winter Mode**: icy accent, frost/aurora glow, twinkling string lights, richer snowfall. Auto-on 20 Nov – end of Feb; change it in Settings → ❄️ Winter → Winter mode (Auto / On / Off).
+- **Golden snowflakes** that drift across the screen; tap to catch.
+- **17 winter achievements** (listening, searching, likes, lyrics, streaks, Christmas Eve/Day, New Year, snowflakes) with ranks Snowflake → Winter Legend. Shown in Settings → ❄️ Winter and in the profile panel. Progress is stored on this device (`rm_winter`) and included in Backup/Restore.
+- **Winter vibes**: one-tap searches for cozy, Christmas and New Year music.
+
+Also fixed: `esc()` stripped characters instead of escaping, accent colours gold/cyan/red did nothing, the two snow switches disagreed, `pro.js` was in `api/` (moved to `assets/`), service worker now serves scripts network-first, `/api/pay` rate limit + constant-time compare, `/api/cleanup` requires `CRON_SECRET`, YouTube proxy param whitelist and no error caching, `db.list` follows pages, smaller room signalling payloads.
