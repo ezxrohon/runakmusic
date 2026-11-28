@@ -680,6 +680,7 @@ body::before,body::after{display:none!important}
       <div style="font-size:12px;color:#c5b2db;margin-bottom:6px">Accent colour</div>
       <div id="fxSwatches" class="fx-swatches"></div>
       <div class="fx-btnrow">
+        <button class="sp-spd-btn" id="fxWinter">❄️ Winter</button>
         <button class="sp-spd-btn" id="fxStats">📊 My stats</button>
         <button class="sp-spd-btn" id="fxKeys">⌨ Shortcuts</button>
         <button class="sp-spd-btn" id="fxBackup">⬆ Backup</button>
@@ -863,7 +864,7 @@ body::before,body::after{display:none!important}
   </div>
 </footer>
 <script>
-const $=s=>document.querySelector(s),fmt=n=>Number.isFinite(n)&&n>0?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'0:00',esc=s=>String(s).replace(/[&<>"']/g,'');
+const $=s=>document.querySelector(s),fmt=n=>Number.isFinite(n)&&n>0?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'0:00',esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L={get:(k,d)=>{try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function ns(){return user?user.sub+':':''}
 var audio=new Audio();audio.volume=.8;audio.preload='auto';
@@ -979,7 +980,7 @@ if('mediaSession'in navigator){[['play',toggle],['pause',toggle],['nexttrack',ne
  var COUNT=Math.round(Math.max(20,Math.min(60,W/20)));
  function mkFlake(init){
    var el=document.createElement('span');
-   el.textContent='❄️';
+   el.textContent=['❄️','❅','❆','❄️','✻'][Math.floor(Math.random()*5)];
    var z=Math.random(),sz=0.6+z*1.4;
    el.style.cssText='position:absolute;font-size:'+(10+z*14)+'px;opacity:'+(0.3+z*0.6)+';pointer-events:none;user-select:none;will-change:transform;transform:translateZ(0)';
    var x=Math.random()*W,y=init?Math.random()*H:-30-Math.random()*60;
@@ -2077,7 +2078,11 @@ var charEnabled = L.get('rm_char', true);
     blue:   ['#2080ff', '#4cc9ff', '32,128,255', '76,201,255'],
     rose:   ['#ff2070', '#ff7aa8', '255,32,112', '255,122,168'],
     green:  ['#0fa968', '#5eead4', '15,169,104', '94,234,212'],
-    orange: ['#ff7a18', '#ffc247', '255,122,24', '255,194,71']
+    orange: ['#ff7a18', '#ffc247', '255,122,24', '255,194,71'],
+    gold:   ['#f5c518', '#ffe27a', '245,197,24', '255,226,122'],
+    cyan:   ['#00bcd4', '#6ee7f5', '0,188,212', '110,231,245'],
+    red:    ['#e53935', '#ff8a80', '229,57,53', '255,138,128'],
+    winter: ['#38bdf8', '#e0f4ff', '56,189,248', '224,244,255']
   };
   function applyTheme(name){
     var t = THEMES[name] || THEMES.purple;
@@ -2388,11 +2393,11 @@ var charEnabled = L.get('rm_char', true);
   ══════════════════════════════════════════════════════ */
   function renderAppearance(){
     var box = g('aihubContent'); if(!box) return;
-    var THEMES2 = {purple:'#a020ff',blue:'#2080ff',rose:'#ff2070',green:'#0fa968',orange:'#ff7a18',gold:'#f5c518',cyan:'#00bcd4',red:'#e53935'};
+    var THEMES2 = {purple:'#a020ff',blue:'#2080ff',rose:'#ff2070',green:'#0fa968',orange:'#ff7a18',gold:'#f5c518',cyan:'#00bcd4',red:'#e53935',winter:'#38bdf8'};
     var curAcc = 'purple'; try { curAcc = localStorage.getItem('rm_accent')||'purple'; } catch(e){}
     var swatchHtml = Object.keys(THEMES2).map(function(k){ return '<button class="appear-swatch'+(curAcc===k?' on':'')+'" title="'+k+'" data-acc="'+k+'" style="background:'+THEMES2[k]+'"></button>'; }).join('');
     var bgArt = true; try { bgArt = localStorage.getItem('rm_bgArt')!=='0'; } catch(e){}
-    var snowOn2 = false; try { snowOn2 = localStorage.getItem('rm_snow')==='1'; } catch(e){}
+    var snowOn2 = false; try { snowOn2 = window.snowOn ? !!snowOn() : false; } catch(e){}
     var charOn = true; try { charOn = localStorage.getItem('rm_char')!=='0'; } catch(e){}
     box.innerHTML = '<div class="aihub-box">' +
       '<h3>🎨 Appearance</h3>' +
@@ -2406,7 +2411,7 @@ var charEnabled = L.get('rm_char', true);
       b.onclick = function(){ window.applyAccent && window.applyAccent(b.dataset.acc); box.querySelectorAll('[data-acc]').forEach(function(x){x.classList.toggle('on',x.dataset.acc===b.dataset.acc);}); };
     });
     var bgChk = g('appBgArt'); if(bgChk) bgChk.onchange = function(){ try{localStorage.setItem('rm_bgArt',bgChk.checked?'1':'0');}catch(e){} if(window.syncPanelState) syncPanelState(); toast(bgChk.checked?'🖼️ Cover art background ON':'Cover art background OFF'); };
-    var snChk = g('appSnow'); if(snChk) snChk.onchange = function(){ try{localStorage.setItem('rm_snow',snChk.checked?'1':'0');}catch(e){} if(window.snowSet) snowSet(snChk.checked); toast(snChk.checked?'❄️ Snowfall ON':'Snowfall OFF'); };
+    var snChk = g('appSnow'); if(snChk) snChk.onchange = function(){ if(window.snowSet) snowSet(snChk.checked); if(window.syncPanelState) syncPanelState(); toast(snChk.checked?'❄️ Snowfall ON':'Snowfall OFF'); };
     var tyChk = g('appTyp'); if(tyChk) tyChk.onchange = function(){ if(window.setLyrTyping) setLyrTyping(tyChk.checked); toast(tyChk.checked?'⌨ Typing effect ON':'Typing effect OFF'); };
     var chChk = g('appChar'); if(chChk) chChk.onchange = function(){ try{localStorage.setItem('rm_char',chChk.checked?'1':'0');}catch(e){} if(window.setCharEnabled) setCharEnabled(chChk.checked); toast(chChk.checked?'🎭 Character ON':'Character OFF'); };
   }
@@ -3394,6 +3399,7 @@ function bgSetupHTML(){
       +'</div>'
       +'<button class="pb-h open" data-pbsec type="button">Premium badges <i>⌄</i></button>'
       +'<div class="pb-sec open"><div class="pb-sub">Earn badges for reaching milestones and enjoying your favorite Premium features.</div><div class="pb-badges">'+badges()+'</div></div>'
+      +((window.rmWinter&&window.rmWinter.sectionHTML)?window.rmWinter.sectionHTML():'')
       +'<hr class="pb-sep"></div>';
     return h;
   }
@@ -3515,4 +3521,5 @@ var t=document.createElement('span');t.textContent='📢 '+a.text;var x=document
 </script>
 <script src="/assets/pro.js" defer></script>
 <script src="/assets/room.js" defer></script>
+<script src="/assets/winter.js" defer></script>
 </body></html>

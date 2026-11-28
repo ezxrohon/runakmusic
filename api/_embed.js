@@ -5,7 +5,7 @@ const UA = 'Mozilla/5.0 (compatible; RunakMusic/1.0)';
 const dec = s => String(s).replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 module.exports = async (req, res) => {
   try {
-    const u = new URL(req.query.url);
+    let u; try { u = new URL(String(req.query.url || '')); } catch (e) { return res.status(400).json({ error: 'Invalid link' }); }
     if (!/^https?:$/.test(u.protocol) || !OK(u.hostname))
       return res.status(400).json({ error: 'Only bandcamp.com and rumble.com links are supported' });
     res.setHeader('Cache-Control', 's-maxage=3600');

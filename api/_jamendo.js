@@ -10,7 +10,7 @@ module.exports = async (req, res) => {
     for (const k of PASS) if (req.query[k] != null) q[k] = req.query[k];
     const r = await fetch('https://api.jamendo.com/v3.0/tracks/?' + new URLSearchParams(q));
     const data = await r.json();
-    res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
+    if (r.ok) res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
     res.status(r.ok ? 200 : r.status).json(data);
   } catch (e) {
     res.status(502).json({ error: 'Jamendo request failed' });

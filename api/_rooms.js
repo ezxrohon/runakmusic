@@ -72,7 +72,7 @@ function handle(m, r, d, out) { // one client action. Returns nothing; pushes {t
       m.lastChat = now(); r.chat.push({ id: rid(), n: ++r.n, from: m.id, name: m.name, avatar: m.avatar, role: m.role, text, at: now() }); r.chat = r.chat.slice(-60); return;
     }
     case 'vc': { if (d.a === 'join') { m.vc = true; m.muted = false; } else if (d.a === 'leave') { m.vc = false; } else if (d.a === 'mute') { m.muted = !!d.v; } return touch(r); }
-    case 'rtc': { const to = r.members[String(d.to)]; if (to && m.vc && to.vc && JSON.stringify(d.data || '').length < 6000) r.rtc.push({ n: ++r.n, at: now(), to: to.id, from: m.id, data: d.data }); return; }
+    case 'rtc': { const to = r.members[String(d.to)]; if (to && m.vc && to.vc && JSON.stringify(d.data || '').length < 3000) r.rtc.push({ n: ++r.n, at: now(), to: to.id, from: m.id, data: d.data }); return; }
     case 'name': { m.name = clip(d.name, 24) || m.name; if (d.avatar && /^https:\/\//.test(d.avatar)) m.avatar = String(d.avatar).slice(0, 300); return touch(r); }
     case 'admin': {
       const a = d.a, tg = r.members[String(d.uid)];
@@ -118,7 +118,7 @@ async function sync(b) {
     if (r.host && !r.members[r.host]) { const nh = list(r)[0]; if (nh) { nh.role = 'host'; r.host = nh.id; touch(r); dirty = true; } }
     if (acts.length) { acts.forEach(a => handle(m, r, a, out)); dirty = true; }
     if (dirty) {
-      r.rtc = (r.rtc || []).filter(x => now() - x.at < 60000).slice(-150);
+      r.rtc = (r.rtc || []).filter(x => now() - x.at < 60000).slice(-40);
       if (!(await save(path, r, ut, created))) continue; // somebody else wrote first: reload and redo
     }
     const ev = out.slice();
