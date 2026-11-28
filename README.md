@@ -98,3 +98,10 @@ Set `GOOGLE_CLIENT_ID` (Google Cloud Console > APIs & Services > Credentials > C
 - **Winter vibes**: one-tap searches for cozy, Christmas and New Year music.
 
 Also fixed: `esc()` stripped characters instead of escaping, accent colours gold/cyan/red did nothing, the two snow switches disagreed, `pro.js` was in `api/` (moved to `assets/`), service worker now serves scripts network-first, `/api/pay` rate limit + constant-time compare, `/api/cleanup` requires `CRON_SECRET`, YouTube proxy param whitelist and no error caching, `db.list` follows pages, smaller room signalling payloads.
+
+## 👤 Profile and lyrics videos
+- **My Profile** (sidebar, Settings → 👤 Profile, or the profile panel): Instagram-style header with photo, bio and stats, up to **3 pinned achievements** shown as highlights, and a grid of your **lyrics videos**.
+- Add videos with **Save to my profile** after exporting a lyric video, or **＋ Upload video** from your device (max 150 MB). Tap a video to play, like, download, share or delete it.
+- Pin achievements from the profile's 🏆 tab or from ❄️ Winter → Achievements (📍 Pin to profile).
+- Videos are stored in this browser (IndexedDB), per account, so they stay on this device and are not part of Backup/Restore. A public, cross-device profile would need a storage backend.
+- **Lyric video download fix:** Chrome's WebM recordings carry no duration, so players showed 0:00 and could not seek. The exporter now writes a proper Duration into the file, offers Share, and frees old downloads.

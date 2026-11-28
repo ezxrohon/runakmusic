@@ -680,6 +680,7 @@ body::before,body::after{display:none!important}
       <div style="font-size:12px;color:#c5b2db;margin-bottom:6px">Accent colour</div>
       <div id="fxSwatches" class="fx-swatches"></div>
       <div class="fx-btnrow">
+        <button class="sp-spd-btn" data-pf-open>👤 Profile</button>
         <button class="sp-spd-btn" id="fxWinter">❄️ Winter</button>
         <button class="sp-spd-btn" id="fxStats">📊 My stats</button>
         <button class="sp-spd-btn" id="fxKeys">⌨ Shortcuts</button>
@@ -725,6 +726,7 @@ body::before,body::after{display:none!important}
     <button data-nav="podcasts"><span class="ico">🎙️</span>Podcasts</button>
     <button data-nav="aihub"><span class="ico">🤖</span>AI Hub</button>
     <button data-nav="together"><span class="ico">👥</span>Listen Together</button>
+    <button data-pf-open type="button"><span class="ico">👤</span>My Profile</button>
     <button id="uploadNav"><span class="ico">⇩</span>Uploads</button>
     <button id="navSettings"><span class="ico">⚙</span>Settings</button>
   </nav>
@@ -1843,7 +1845,7 @@ var charEnabled = L.get('rm_char', true);
         '<div class="vrow"><span>Background</span><select id="vidBgSel"><option value="default">Default (dark gradient)</option><option value="photo">📷 Upload photo</option><option value="video">🎬 Upload video (silent)</option></select></div>' +
         '<div class="vrow" id="vidBgFileRow" style="display:none"><span></span><input type="file" id="vidBgFile" accept="image/*,video/*" style="max-width:240px;font-size:11px"></div>' +
         '<small id="vidNote"></small>' +
-        '<div class="vrow"><button id="vidGo">● Start recording</button><a id="vidDl" download style="display:none">⇩ Download</a></div><div id="vidProg"></div></div>';
+        '<div class="vrow"><button id="vidGo">● Start recording</button><a id="vidDl" download style="display:none">⇩ Download</a></div><div class="vrow" id="vidAfter" style="display:none"><button id="vidSave" type="button">👤 Save to my profile</button><button id="vidShare" type="button">📤 Share</button></div><div id="vidProg"></div></div>';
       document.body.appendChild(m);
       g('vidX').onclick = function(){ vidEnd(); vidPreview(false); m.classList.remove('open'); };
       g('vidFil').innerHTML = VID_FILTERS.map(function(f){ return '<option value="' + f[0] + '">' + f[1] + '</option>'; }).join('');
@@ -1862,7 +1864,7 @@ var charEnabled = L.get('rm_char', true);
     g('vidAud').innerHTML = opts.map(function(o){ return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
     g('vidAud').value = opts[0][0]; g('vidAud').onchange();
     g('vidFil').value = vidFilter; g('vidFxRow').querySelectorAll('.fxc').forEach(function(b){ b.classList.toggle('on', !!vidFx[b.dataset.fx]); });
-    g('vidDl').style.display = 'none'; g('vidProg').textContent = ''; g('vidGo').disabled = false; g('vidGo').textContent = '● Start recording';
+    g('vidDl').style.display = 'none'; g('vidAfter').style.display = 'none'; g('vidProg').textContent = ''; g('vidGo').disabled = false; g('vidGo').textContent = '● Start recording';
     if(g('vidBgSel')){ g('vidBgSel').value = 'default'; g('vidBgFileRow').style.display = 'none'; } vidBgEl = null; vidBgImg = null;
     var old = m.querySelector('video'); if(old) old.remove();
     m.classList.add('open'); m.dataset.run = '';
@@ -1950,6 +1952,46 @@ var charEnabled = L.get('rm_char', true);
     // Strategy: load the blob into a hidden <video>, seek to end → browser fills in
     // duration → re-read via MediaSource and produce a corrected blob.
     // Fallback: if the trick fails just serve the raw blob (video still plays fine).
+    // Insert/patch the Duration element (ms) in a MediaRecorder WebM (which has none). Returns an ArrayBuffer, or null if the layout is unexpected.
+    function fixWebmDuration(ab, durationSec){
+      var u = new Uint8Array(ab);
+      function vint(p){ // returns {len, val, unknown}
+        var b = u[p], len = 1, mask = 0x80;
+        while(len <= 8 && !(b & mask)){ len++; mask >>= 1; }
+        if(len > 8) return null;
+        var val = b & (mask - 1), allOnes = (val === mask - 1);
+        for(var i = 1; i < len; i++){ val = val * 256 + u[p + i]; if(u[p + i] !== 255) allOnes = false; }
+        return {len: len, val: val, unknown: allOnes};
+      }
+      function id(p){ var b = u[p], len = 1, mask = 0x80; while(len <= 4 && !(b & mask)){ len++; mask >>= 1; } if(len > 4) return null; var v = 0; for(var i = 0; i < len; i++) v = v * 256 + u[p + i]; return {len: len, val: v}; }
+      function putSize(p, len, val){ for(var i = len - 1; i >= 0; i--){ u[p + i] = val % 256; val = Math.floor(val / 256); } u[p] |= (0x80 >> (len - 1)); }
+      var p = 0, e = id(p); if(!e || e.val !== 0x1A45DFA3) return null;
+      var s = vint(p + e.len); if(!s) return null; p += e.len + s.len + s.val; // skip EBML header
+      e = id(p); if(!e || e.val !== 0x18538067) return null; // Segment
+      var segIdPos = p, segSz = vint(p + e.len); if(!segSz) return null;
+      var q = p + e.len + segSz.len, end = Math.min(u.length, segSz.unknown ? u.length : q + segSz.val);
+      while(q < end){
+        var ce = id(q); if(!ce) return null; var cs = vint(q + ce.len); if(!cs || cs.unknown) return null;
+        var body = q + ce.len + cs.len;
+        if(ce.val === 0x1549A966){ // Info
+          var r = body, infoEnd = body + cs.val, dur = new Uint8Array(11);
+          while(r < infoEnd){ var ie = id(r), is = vint(r + ie.len); if(ie.val === 0x4489){ // Duration exists: overwrite
+              var dv0 = new DataView(ab); if(is.val === 8) dv0.setFloat64(r + ie.len + is.len, durationSec * 1000, false); else if(is.val === 4) dv0.setFloat32(r + ie.len + is.len, durationSec * 1000, false); else return null; return ab; }
+            r += ie.len + is.len + is.val; }
+          var newInfo = cs.val + 11; if(newInfo >= Math.pow(2, 7 * cs.len) - 1) return null; // size field would not fit
+          if(!segSz.unknown){ var ns = segSz.val + 11; if(ns >= Math.pow(2, 7 * segSz.len) - 1) return null; }
+          dur[0] = 0x44; dur[1] = 0x89; dur[2] = 0x88; new DataView(dur.buffer).setFloat64(3, durationSec * 1000, false);
+          var out = new Uint8Array(u.length + 11);
+          out.set(u.subarray(0, infoEnd), 0); out.set(dur, infoEnd); out.set(u.subarray(infoEnd), infoEnd + 11);
+          u = out;
+          putSize(q + ce.len, cs.len, newInfo);
+          if(!segSz.unknown) putSize(segIdPos + id(segIdPos).len, segSz.len, segSz.val + 11);
+          return out.buffer;
+        }
+        q = body + cs.val;
+      }
+      return null;
+    }
     function fixVideoDuration(blob, durationSec, cb){
       // Seek-to-end trick: create a hidden video, seek to a large time so the browser
       // is forced to scan the whole file and report the real duration in the blob URL.
@@ -1961,18 +2003,7 @@ var charEnabled = L.get('rm_char', true);
           var ab = reader.result, bytes = new Uint8Array(ab), dv = new DataView(ab);
           var isWebM = bytes[0]===0x1A && bytes[1]===0x45 && bytes[2]===0xDF && bytes[3]===0xA3;
           var isMp4 = bytes[4]===0x66 && bytes[5]===0x74 && bytes[6]===0x79 && bytes[7]===0x70; // ftyp
-          if(isWebM){
-            // Scan up to 8KB for EBML Duration element 0x4489
-            var limit = Math.min(bytes.length, 8192);
-            for(var i=0;i<limit-9;i++){
-              if(bytes[i]===0x44 && bytes[i+1]===0x89){
-                var sz = bytes[i+2];
-                if(sz===0x88){ dv.setFloat64(i+3, durationSec*1000, false); break; } // ms
-                if(sz===0x84){ dv.setFloat32(i+3, durationSec*1000, false); break; }
-              }
-            }
-            cb(new Blob([ab], {type: blob.type})); return;
-          }
+          if(isWebM){ var fx = fixWebmDuration(ab, durationSec); cb(new Blob([fx || ab], {type: blob.type})); return; }
           if(isMp4){
             // Walk MP4 boxes to find moov → mvhd, patch duration field
             var pos=0, len=bytes.length;
@@ -2017,14 +2048,20 @@ var charEnabled = L.get('rm_char', true);
       var durationSec = recStarted ? (performance.now() - recStarted) / 1000 : (secs + intro);
       var rawBlob = new Blob(chunks, {type: type});
       function finalize(blob){
-        var url = URL.createObjectURL(blob);
-        var a = g('vidDl'); a.href = url; a.download = 'runak-lyrics-' + slug(s.name) + (type.indexOf('mp4') > -1 ? '.mp4' : '.webm'); a.style.display = 'inline-block';
+        try { if(m._url) URL.revokeObjectURL(m._url); } catch(e){}
+        var url = m._url = URL.createObjectURL(blob); m._blob = blob;
+        var ext = type.indexOf('mp4') > -1 ? '.mp4' : '.webm', fname = 'runak-lyrics-' + slug(s.name) + ext;
+        g('vidAfter').style.display = 'flex';
+        g('vidSave').disabled = false; g('vidSave').textContent = '👤 Save to my profile';
+        g('vidSave').onclick = function(){ if(!window.rmProfile){ toast('Profile is not ready'); return; } g('vidSave').disabled = true; window.rmProfile.addVideo(blob, {title: s.name, artist: s.artist || '', src: 'export'}).then(function(ok){ g('vidSave').textContent = ok ? '✓ Saved to profile' : '👤 Save to my profile'; if(!ok) g('vidSave').disabled = false; }); };
+        g('vidShare').onclick = function(){ try { var f = new File([blob], fname, {type: type}); if(navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f], title: s.name}).catch(function(){}); else toast('Sharing is not supported here — use Download'); } catch(e){ toast('Sharing is not supported here — use Download'); } };
+        var a = g('vidDl'); a.href = url; a.download = fname; a.style.display = 'inline-block';
         var v = document.createElement('video'); v.src = url; v.controls = true; v.playsInline = true; g('vidCard').insertBefore(v, g('vidProg'));
         g('vidProg').textContent = 'Done ✓ ' + Math.round(blob.size / 1024 / 1024 * 10) / 10 + ' MB · ' + (hasAudio ? 'with sound 🔊' : 'no sound'); g('vidGo').disabled = false; g('vidGo').textContent = '● Record again';
       }
       fixVideoDuration(rawBlob, durationSec, finalize);
     };
-    m.dataset.run = '1'; g('vidGo').textContent = '● Recording…'; g('vidDl').style.display = 'none';
+    m.dataset.run = '1'; g('vidGo').textContent = '● Recording…'; g('vidDl').style.display = 'none'; g('vidAfter').style.display = 'none';
     var oldv = m.querySelector('video'); if(oldv) oldv.remove();
     rec.onstart = function(){ recStarted = performance.now(); };
     rec.start(250);
@@ -3388,7 +3425,7 @@ function bgSetupHTML(){
     var sn=since(), sd=sn?new Date(sn).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'';
     var h='<div class="pb"><div class="pb-top"><div><span class="pb-pill'+(prem?'':' free')+'">'+(prem?'Premium':'Free')+'</span></div>'
       +'<div class="pb-av'+(prem?' prem':'')+'" id="pbAv" title="Change profile photo">'+(prem&&typeof CROWN!=='undefined'?CROWN:'')+'<span>'+(typeof avatarHTML==='function'?avatarHTML():'?')+'</span><b class="pb-cam">📷</b></div></div>'
-      +'<div class="pb-name">'+nm+'</div>'
+      +'<div class="pb-name">'+nm+'</div><button class="pb-signin" data-pf-open type="button" style="margin:6px 0">👤 Open my profile</button>'
       +(sd?'<div class="pb-since">Member since '+sd+'</div>':'<button class="pb-signin" id="pbSign" type="button">Continue with Google</button>')
       +'<button class="pb-h open" data-pbsec type="button">Track your Premium benefit usage <i>⌄</i></button>'
       +'<div class="pb-sec open">'
@@ -3522,4 +3559,5 @@ var t=document.createElement('span');t.textContent='📢 '+a.text;var x=document
 <script src="/assets/pro.js" defer></script>
 <script src="/assets/room.js" defer></script>
 <script src="/assets/winter.js" defer></script>
+<script src="/assets/profile.js" defer></script>
 </body></html>
