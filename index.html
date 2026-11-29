@@ -331,7 +331,7 @@ body.np-open{overflow:hidden}
 #lyrHead small{color:var(--muted);font-size:11px}
 #lyrX,#fxX{background:none;border:0;color:#fff;opacity:.7;font-size:16px;cursor:pointer}
 #lyrX:hover,#fxX:hover{opacity:1}
-#lyrBody{overflow-y:auto;padding:18px 16px 40px;flex:1;scroll-behavior:smooth;overscroll-behavior:contain}
+#lyrBody{position:relative;overflow-y:auto;padding:18px 16px 40px;flex:1;scroll-behavior:smooth;overscroll-behavior:contain}
 .lyr-line{margin:0 0 12px;font-size:17px;line-height:1.4;font-weight:700;color:rgba(255,255,255,.38);cursor:pointer;transition:color .25s,transform .25s;transform-origin:left}
 .lyr-line.on{color:#fff;transform:scale(1.06);text-shadow:0 0 18px var(--pink)}
 .lyr-typ .lyr-line{opacity:0;height:0;margin:0;overflow:hidden;transition:opacity .3s}
@@ -431,7 +431,8 @@ body.np-open{overflow:hidden}
 .sp-spd-btn{background:rgba(255,255,255,.08);border:1px solid rgba(199,125,255,.25);border-radius:20px;color:#e9b8ff;padding:6px 13px;font-size:12px;cursor:pointer;transition:background .18s}.sp-spd-btn.active,.sp-spd-btn:hover{background:linear-gradient(90deg,#a020ff,#e44cff);border-color:transparent;color:#fff}
 
 /* aesthetic polish */
-html{scroll-behavior:smooth}::selection{background:#c77dff;color:#07030f}
+html{scroll-behavior:smooth;scrollbar-gutter:stable}body{overflow-x:clip;min-height:100dvh}.player-card,#npSheet,.now small{font-variant-numeric:tabular-nums}
+#snow,#wFrost,#wGold,#wLights{contain:layout paint}::selection{background:#c77dff;color:#07030f}
 *{scrollbar-width:thin;scrollbar-color:#c77dff66 transparent}::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-thumb{background:#c77dff66;border-radius:8px}
 .card{transition:transform .25s,box-shadow .25s,border-color .25s}.card:hover{transform:translateY(-4px);box-shadow:0 14px 34px #0009,0 0 0 1px #c77dff55}
 /* player backdrop override removed */
@@ -475,7 +476,7 @@ h2{border:0;padding:0;text-transform:none;letter-spacing:0;font-size:20px;font-w
 /* snow + small UI animations */
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;overflow:hidden;font-size:18px;line-height:1}
 .brand-icon{display:inline-block;animation:bfloat 3.2s ease-in-out infinite}@keyframes bfloat{50%{transform:translateY(-3px) rotate(-6deg);text-shadow:0 0 18px #e44cff}}
-.nav button,.arow button,.premium button{transition:transform .15s,box-shadow .2s,background .2s}.nav button:hover{transform:translateX(3px)}.nav button:active,.arow button:active,.premium button:active{transform:scale(.96)}
+.nav button,.arow button,.premium button{transition:transform .15s,box-shadow .2s,background .2s}.nav button .ico{display:inline-block;transition:transform .15s}.nav button:hover .ico{transform:translateX(3px)}.nav button:active,.arow button:active,.premium button:active{transform:scale(.96)}
 .card:nth-child(1){animation-delay:.02s}.card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.1s}.card:nth-child(4){animation-delay:.14s}.card:nth-child(5){animation-delay:.18s}.card:nth-child(6){animation-delay:.22s}.card:nth-child(7){animation-delay:.26s}.card:nth-child(8){animation-delay:.3s}.card:nth-child(n+9){animation-delay:.34s}
 @media (prefers-reduced-motion:reduce){#snow{display:none!important}.brand-icon{animation:none}.card{animation:none}}
 
@@ -1604,7 +1605,7 @@ var charEnabled = L.get('rm_char', true);
     if(idx !== lyrActive){
       var body = g('lyrBody'), old = body.querySelector('.on'), el = body.querySelector('[data-i="' + idx + '"]');
       if(old) old.classList.remove('on');
-      if(el){ el.classList.add('on'); try { el.scrollIntoView({block: lyrTyp ? 'end' : 'center', behavior: 'smooth'}); } catch(e){} }
+      if(el){ el.classList.add('on'); try { var bx = body, top = el.offsetTop - (lyrTyp ? bx.clientHeight - el.offsetHeight - 24 : (bx.clientHeight - el.offsetHeight) / 2); bx.scrollTo({top: Math.max(0, top), behavior: 'smooth'}); } catch(e){} }
       lyrActive = idx;
       applyTyping(idx);
     }

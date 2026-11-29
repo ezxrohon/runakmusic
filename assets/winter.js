@@ -93,7 +93,7 @@
   /* ---------- styles ---------- */
   var css = '' +
     '#wFrost{position:fixed;inset:0;pointer-events:none;z-index:6;display:none;box-shadow:inset 0 0 90px rgba(170,225,255,.14),inset 0 0 240px rgba(90,170,255,.08);overflow:hidden}' +
-    '#wFrost i{position:absolute;top:-22%;left:-10%;width:60%;height:55%;border-radius:50%;filter:blur(60px);opacity:.24;background:#38bdf8;animation:wAur 15s ease-in-out infinite alternate}' +
+    '#wFrost i{position:absolute;top:-22%;left:-10%;width:60%;height:55%;border-radius:50%;filter:blur(40px);will-change:transform;opacity:.24;background:#38bdf8;animation:wAur 15s ease-in-out infinite alternate}' +
     '#wFrost i:nth-child(2){left:42%;background:#7c5cff;animation-duration:20s;animation-delay:-6s}' +
     '#wFrost i:nth-child(3){left:18%;width:42%;background:#4ade80;opacity:.12;animation-duration:24s;animation-delay:-11s}' +
     '@keyframes wAur{to{transform:translate(18%,10%) scale(1.15)}}' +
